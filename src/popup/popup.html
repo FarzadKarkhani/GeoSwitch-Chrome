@@ -2,9 +2,75 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>GeoSwitch</title>
+    <link rel="stylesheet" href="popup.css" />
+    <script type="module" src="popup.js"></script>
   </head>
   <body>
-    <p>GeoSwitch is starting up.</p>
+    <main>
+      <section id="hero" class="hero state-unsure" aria-live="polite">
+        <div id="flag" class="flag" aria-hidden="true">🌐</div>
+        <div class="where">
+          <div id="country" class="country">Checking…</div>
+          <div id="ip" class="ip"></div>
+        </div>
+        <span id="pill" class="pill">Checking</span>
+      </section>
+      <p id="why" class="why"></p>
+      <p id="warn" class="warn" role="alert" hidden></p>
+
+      <div class="controls">
+        <label class="switch">
+          <input id="enabled" type="checkbox" role="switch" />
+          <span class="track" aria-hidden="true"></span>
+          <span class="switch-label">Protection</span>
+        </label>
+        <span id="checked" class="checked"></span>
+        <button id="check" type="button" class="btn">Check now</button>
+      </div>
+
+      <section class="card" aria-labelledby="h-countries">
+        <h2 id="h-countries">Countries</h2>
+        <div class="seg" role="radiogroup" aria-label="Country rule">
+          <label><input type="radio" name="mode" value="block" /><span>Block these</span></label>
+          <label><input type="radio" name="mode" value="allow" /><span>Allow only these</span></label>
+        </div>
+        <p id="mode-hint" class="hint"></p>
+        <ul id="chips" class="chips" aria-label="Chosen countries"></ul>
+        <div class="combo">
+          <input id="country-input" type="text" autocomplete="off" spellcheck="false" placeholder="Add a country…" role="combobox" aria-expanded="false" aria-controls="suggest" aria-label="Add a country" />
+          <ul id="suggest" class="suggest" role="listbox" hidden></ul>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-sites">
+        <h2 id="h-sites">Sites</h2>
+        <form id="domain-form" class="add" novalidate>
+          <input id="domain-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="example.com" aria-label="Domain to add" />
+          <button class="btn primary" type="submit">Add</button>
+        </form>
+        <p id="domain-error" class="error" role="alert" hidden></p>
+        <ul id="domains" class="domains" aria-label="Listed sites"></ul>
+        <p class="hint">Each site also covers all of its subdomains.</p>
+      </section>
+
+      <details class="card settings">
+        <summary>Settings</summary>
+        <label class="row">
+          <input id="fail-closed" type="checkbox" />
+          <span>Block if I can't tell where I am <small>(fail closed)</small></span>
+        </label>
+        <label class="row">
+          <span>Check every</span>
+          <select id="interval">
+            <option value="10">10 seconds</option>
+            <option value="15">15 seconds</option>
+            <option value="30">30 seconds</option>
+            <option value="60">60 seconds</option>
+          </select>
+        </label>
+      </details>
+    </main>
   </body>
 </html>

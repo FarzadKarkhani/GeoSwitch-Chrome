@@ -33,3 +33,26 @@ jobs:
           name: geoswitch-chrome-zip
           path: dist/
           if-no-files-found: error
+
+  e2e:
+    name: Real browser (headless Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end tests (extension loaded unpacked)
+        run: npm run e2e
+      - name: Screenshots
+        run: npm run screenshots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: docs/screenshots/
+          if-no-files-found: error
