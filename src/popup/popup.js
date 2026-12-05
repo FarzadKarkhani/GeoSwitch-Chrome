@@ -51,9 +51,9 @@ chrome.storage.onChanged.addListener((changes, area) => {
 function ago(ts) {
   if (!ts) return '';
   const s = Math.max(0, Math.round((Date.now() - ts) / 1000));
-  if (s < 5) return 'Checked just now';
-  if (s < 90) return `Checked ${s}s ago`;
-  return `Checked ${Math.round(s / 60)} min ago`;
+  if (s < 5) return 'Just now';
+  if (s < 90) return `${s}s ago`;
+  return `${Math.round(s / 60)} min ago`;
 }
 
 function renderHero() {
@@ -80,6 +80,7 @@ function renderHero() {
   $('warn').hidden = !rulesError;
   $('warn').textContent = rulesError ? `Could not update the blocking rules: ${rulesError}` : '';
   $('checked').textContent = checking ? '' : ago(status?.checkedAt);
+  $('checked').title = 'When the location was last checked';
 }
 
 function renderCountries() {
@@ -249,5 +250,5 @@ countryInput.addEventListener('keydown', (e) => {
   }
 });
 
-setInterval(() => !checking && renderHero(), 1000); // keeps "Checked 12s ago" fresh
+setInterval(() => !checking && renderHero(), 1000); // keeps "12s ago" fresh
 load();
