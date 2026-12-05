@@ -7,7 +7,7 @@
 //    fetch, XHR, WebSocket and Server-Sent Events, both on its own domain and on an UNLISTED domain
 //    (backend.example.org), so the tests can tell apart "network rule blocked it" from "page guard cut it".
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
 import { dirname, join } from 'node:path';
@@ -22,11 +22,10 @@ const SOURCES = { 'www.cloudflare.com': 'cloudflare', 'api.country.is': 'country
 
 function makeCert() {
   mkdirSync(TMP, { recursive: true });
-  const key = join(TMP, 'key.pem');
-  const cert = join(TMP, 'cert.pem');
-  if (!existsSync(cert)) {
-    execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', key, '-out', cert, '-days', '3', '-subj', '/CN=geoswitch-test'], { stdio: 'ignore' });
-  }
+  const dir = mkdtempSync(join(TMP, 'cert-')); // one per lab, so parallel test files never share half-written files
+  const key = join(dir, 'key.pem');
+  const cert = join(dir, 'cert.pem');
+  execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', key, '-out', cert, '-days', '3', '-subj', '/CN=geoswitch-test'], { stdio: 'ignore' });
   return { key: readFileSync(key), cert: readFileSync(cert) };
 }
 
