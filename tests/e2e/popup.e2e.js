@@ -62,6 +62,20 @@ describe('GeoSwitch popup', { concurrency: false }, () => {
     assert.match(await popup.locator('#domain-error').textContent(), /already/);
   });
 
+  it('shows the country dropdown on top of the cards below it', async () => {
+    await popup.locator('#country-input').fill('un');
+    const last = popup.locator('#suggest li').nth(2); // a row that sits over the Sites card
+    await last.waitFor();
+    const onTop = await last.evaluate((li) => {
+      const r = li.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return li.contains(hit);
+    });
+    assert.equal(onTop, true, 'the suggestion is not covered by the Sites card');
+    await popup.locator('#country-input').fill('');
+    await popup.locator('#country-input').blur();
+  });
+
   it('picks countries by typing, and flips between the two rules', async () => {
     await popup.locator('#country-input').fill('germ');
     await popup.locator('#suggest li', { hasText: 'Germany' }).waitFor();
