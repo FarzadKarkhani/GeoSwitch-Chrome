@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test, lint, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unit tests
+        run: npm test
+      - name: Lint manifest
+        run: npm run lint
+      - name: Build zip
+        run: npm run build
+      - name: Check the zip opens and the checksum matches
+        run: |
+          cd dist
+          unzip -t ./*.zip
+          sha256sum -c ./*.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geoswitch-chrome-zip
+          path: dist/
+          if-no-files-found: error
