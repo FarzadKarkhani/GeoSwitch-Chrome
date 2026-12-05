@@ -1,0 +1,36 @@
+name: Release
+
+# Create the release in the GitHub web UI (it creates the v* tag). This workflow
+# then builds the zip and attaches it, plus a checksum, to that release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tag must match the manifest version
+        run: |
+          want="v$(node -p "require('./manifest.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$want" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match manifest version ($want). Bump manifest.json and package.json, then tag again."
+            exit 1
+          fi
+      - run: npm test
+      - run: npm run lint
+      - run: npm run build
+      - name: Attach zip and checksum to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" dist/*.zip dist/*.sha256 --clobber

@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "GeoSwitch",
+  "version": "1.0.0",
+  "description": "Blocks the sites on your list while your internet connection is in a country you don't want.",
+  "minimum_chrome_version": "120",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "GeoSwitch",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "permissions": ["declarativeNetRequest", "storage", "alarms", "scripting"],
+  "host_permissions": ["<all_urls>"]
+}

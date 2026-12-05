@@ -1,0 +1,23 @@
+{
+  "name": "geoswitch-chrome",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "GeoSwitch for Chrome: blocks sites on your list while your connection is in a country you don't want.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js",
+    "lint": "node scripts/lint-manifest.mjs",
+    "build": "node scripts/build.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "e2e": "node --test --test-concurrency=1 --test-timeout=300000 tests/e2e/*.e2e.js",
+    "screenshots": "node tests/e2e/screenshots.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "ws": "8.18.3"
+  }
+}
